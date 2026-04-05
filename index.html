@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Premium Word Challenge</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@700&amp;display=swap');
+        
+        :root {
+            --accent: #00d4ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #222;
+            min-height: 100dvh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* 3D White-Grey Background Elements */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.15) 0%, transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+            animation: floatBg 25s infinite linear;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -30%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(120, 80, 255, 0.12) 0%, transparent 70%);
+            filter: blur(100px);
+            z-index: -1;
+            animation: floatBg 30s infinite linear reverse;
+        }
+        
+        @keyframes floatBg {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(30px, 30px) rotate(360deg); }
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+        
+        .stage-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .lives {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1.6rem;
+        }
+        
+        .timer {
+            background: #fff;
+            padding: 8px 24px;
+            border-radius: 9999px;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 3px solid var(--accent);
+        }
+        
+        .screen {
+            display: none;
+            height: calc(100dvh - 65px);
+            flex-direction: column;
+        }
+        
+        .active {
+            display: flex;
+        }
+        
+        /* Intro Screen */
+        #intro-screen {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .intro-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            background: linear-gradient(90deg, #00d4ff, #7c3aed, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 
+                0 10px 20px rgba(0, 212, 255, 0.4),
+                4px 4px 0 rgba(124, 58, 237, 0.2),
+                -4px -4px 0 rgba(0, 212, 255, 0.2);
+            margin-bottom: 20px;
+            animation: titlePulse 3s infinite ease-in-out;
+        }
+        
+        .intro-subtitle {
+            font-size: 1.4rem;
+            color: #555;
+            margin-bottom: 60px;
+            font-weight: 500;
+        }
+        
+        .start-btn {
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 22px 60px;
+            border-radius: 9999px;
+            box-shadow: 
+                0 20px 40px rgba(0, 212, 255, 0.4),
+                0 8px 20px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 
+                0 30px 50px rgba(0, 212, 255, 0.5),
+                0 12px 30px rgba(124, 58, 237, 0.4);
+        }
+        
+        /* Game Screen */
+        #game-screen {
+            flex-direction: column;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .hint-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.1),
+                inset 0 4px 12px rgba(255,255,255,0.8),
+                inset 0 -4px 12px rgba(0,0,0,0.05);
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #333;
+            position: relative;
+        }
+        
+        .hint-card::before {
+            content: '💡';
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            font-size: 2rem;
+            background: #fff;
+            border-radius: 50%;
+            padding: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .scrambled-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #scrambled-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 28px;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.08),
+                inset 0 6px 16px rgba(255,255,255,0.9);
+            min-height: 180px;
+        }
+        
+        .letter-tile {
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(145deg, #00d4ff, #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            border-radius: 18px;
+            box-shadow: 
+                8px 8px 16px rgba(0, 0, 0, 0.15),
+                -6px -6px 14px rgba(255,255,255,0.4),
+                inset 0 3px 6px rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            touch-action: manipulation;
+        }
+        
+        .letter-tile:active {
+            transform: scale(0.92) translateY(4px);
+            box-shadow: 
+                4px 4px 8px rgba(0, 0, 0, 0.2),
+                inset 0 3px 6px rgba(255,255,255,0.3);
+        }
+        
+        .guess-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        
+        #guess-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 78px;
+            margin-bottom: 16px;
+        }
+        
+        .guess-slot {
+            width: 58px;
+            height: 58px;
+            background: #f8f9fa;
+            border: 4px solid #e2e8f0;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #222;
+            box-shadow: 
+                inset 4px 4px 8px rgba(0,0,0,0.08),
+                inset -4px -4px 8px rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+        }
+        
+        .guess-slot.filled {
+            background: linear-gradient(145deg, #7c3aed, #00d4ff);
+            color: white;
+            border-color: #00d4ff;
+            transform: scale(1.1);
+            box-shadow: 
+                0 10px 20px rgba(124, 58, 237, 0.3),
+                inset 0 3px 6px rgba(255,255,255,0.4);
+        }
+        
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        .action-btn {
+            flex: 1;
+            max-width: 140px;
+            padding: 16px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        #shuffle-btn {
+            background: #f1f5f9;
+            color: #444;
+        }
+        
+        #clear-btn {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+        
+        #submit-btn {
+            background: linear-gradient(90deg, #00d4ff, #7c3aed);
+            color: white;
+        }
+        
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: modalFade 0.3s;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            max-width: 420px;
+            width: 90%;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .modal-text {
+            color: #555;
+            font-size: 1.15rem;
+            margin-bottom: 28px;
+        }
+        
+        .ad-countdown {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+        
+        /* Success animation */
+        .success-flash {
+            animation: successPop 0.6s ease;
+        }
+        
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        
+        @keyframes modalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes successPop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Mobile optimization */
+        @media (max-width: 480px) {
+            .letter-tile { width: 56px; height: 56px; font-size: 1.9rem; }
+            .guess-slot { width: 52px; height: 52px; font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- INTRO SCREEN -->
+    <div id="intro-screen" class="screen active">
+        <div style="max-width: 420px; width: 100%;">
+            <div class="logo" style="margin-bottom: 16px; font-size: 2.2rem;">PREMIUM</div>
+            <h1 class="intro-title">WORD<br>CHALLENGE</h1>
+            <p class="intro-subtitle">Unscramble • Think Fast • Win Big</p>
+            
+            <button onclick="startGame()" class="start-btn">
+                <span>START CHALLENGE</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7-7 7M5 12h14" />
+                </svg>
+            </button>
+            
+            <div style="margin-top: 60px; display: flex; justify-content: center; gap: 30px; opacity: 0.6;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem;">🏆</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">5 STAGES</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem;">❤️</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">2 LIVES</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem;">⏳</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">160s STAGE 1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="logo">PREMIUM</div>
+            
+            <div class="stage-info">
+                <span id="stage-text">STAGE <span id="current-stage">1</span>/5</span>
+                <span style="color: #aaa;">•</span>
+                <span id="word-text">WORD <span id="current-word-num">1</span>/20</span>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <!-- Lives -->
+                <div class="lives" id="lives-container">
+                    ❤️❤️
+                </div>
+                
+                <!-- Timer -->
+                <div class="timer" id="timer-display">
+                    <span id="timer-icon">⏳</span>
+                    <span id="time-left">160</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- HINT -->
+            <div class="hint-card" id="hint-card">
+                <div id="hint-text" style="line-height: 1.4;"></div>
+            </div>
+            
+            <!-- SCRAMBLED LETTERS -->
+            <div class="scrambled-section">
+                <div class="section-title">
+                    <span>SCRAMBLED LETTERS</span>
+                </div>
+                <div id="scrambled-container"></div>
+            </div>
+            
+            <!-- GUESS AREA -->
+            <div class="guess-section">
+                <div class="section-title">
+                    <span>YOUR WORD</span>
+                </div>
+                <div id="guess-container"></div>
+                
+                <!-- Action Buttons -->
+                <div class="action-bar">
+                    <button onclick="shuffleLetters()" id="shuffle-btn" class="action-btn">
+                        🔄 SHUFFLE
+                    </button>
+                    <button onclick="clearGuess()" id="clear-btn" class="action-btn">
+                        🗑 CLEAR
+                    </button>
+                    <button onclick="submitGuess()" id="submit-btn" class="action-btn">
+                        ✓ SUBMIT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER - OUT OF LIVES MODAL -->
+    <div id="lives-modal" class="modal">
+        <div class="modal-content">
+            <div style="font-size: 4rem; margin-bottom: 16px;">💔</div>
+            <h2 class="modal-title">OUT OF LIVES!</h2>
+            <p class="modal-text">You have no more lives left.<br>Watch a 15-second ad to get <strong>2 extra lives</strong> and continue exactly where you left off.</p>
+            
+            <button onclick="watchAd()" 
+                    style="width: 100%; background: linear-gradient(90deg, #00d4ff, #7c3aed); color: white; border: none; padding: 18px; font-size: 1.3rem; font-weight: 700; border-radius: 9999px; margin-bottom: 14px; box-shadow: 0 15px 30px rgba(0, 212, 255, 0.4);">
+                WATCH AD FOR 2 LIVES
+            </button>
+            
+            <button onclick="restartGame()" 
+                    style="width: 100%; background: #f1f5f9; color: #444; border: none; padding: 18px; font-size: 1.1rem; font-weight: 600; border-radius: 9999px;">
+                RESTART FROM BEGINNING
+            </button>
+            
+            <div id="ad-status" style="margin-top: 20px; font-size: 1rem; color: #666; min-height: 24px;"></div>
+        </div>
+    </div>
+
+    <!-- GAME OVER - TIME UP MODAL -->
+    <div id="time-modal" class="modal">
+        <div class="modal-content">
+            <div style="font-size: 4rem; margin-bottom: 16px;">⏰</div>
+            <h2 class="modal-title">TIME'S UP!</h2>
+            <p class="modal-text">You ran out of time for this stage.</p>
+            
+            <button onclick="restartGame()" 
+                    style="width: 100%; background: linear-gradient(90deg, #00d4ff, #7c3aed); color: white; border: none; padding: 18px; font-size: 1.3rem; font-weight: 700; border-radius: 9999px; box-shadow: 0 15px 30px rgba(0, 212, 255, 0.4);">
+                PLAY AGAIN
+            </button>
+        </div>
+    </div>
+
+    <!-- WIN SCREEN -->
+    <div id="win-screen" class="modal">
+        <div class="modal-content">
+            <div style="font-size: 5rem; margin-bottom: 16px;">🏆</div>
+            <h2 class="modal-title" style="background: linear-gradient(90deg, #00d4ff, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">CONGRATULATIONS!</h2>
+            <p class="modal-text">You completed all 5 stages of the<br><strong>Premium Word Challenge</strong></p>
+            
+            <button onclick="restartGame()" 
+                    style="width: 100%; background: linear-gradient(90deg, #00d4ff, #7c3aed); color: white; border: none; padding: 18px; font-size: 1.3rem; font-weight: 700; border-radius: 9999px; box-shadow: 0 15px 30px rgba(0, 212, 255, 0.4);">
+                PLAY AGAIN
+            </button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; display: none;"></canvas>
+
+    <script>
+        // ====================== GAME DATA - 100 WORDS WITH HINTS ======================
+        const gameWords = [
+            // STAGE 1 (Words 1-20)
+            { stage: 1, word: "APPLE", hint: "A common red or green fruit" },
+            { stage: 1, word: "BANANA", hint: "Yellow curved fruit monkeys love" },
+            { stage: 1, word: "CHERRY", hint: "Small red fruit with a pit" },
+            { stage: 1, word: "GRAPE", hint: "Small fruit used to make wine" },
+            { stage: 1, word: "LEMON", hint: "Yellow sour citrus fruit" },
+            { stage: 1, word: "ORANGE", hint: "Citrus fruit with juicy segments" },
+            { stage: 1, word: "PEACH", hint: "Fuzzy pink-orange fruit" },
+            { stage: 1, word: "PLUM", hint: "Sweet purple fruit" },
+            { stage: 1, word: "TIGER", hint: "Striped big cat" },
+            { stage: 1, word: "LION", hint: "King of the jungle" },
+            { stage: 1, word: "BEAR", hint: "Large furry mammal" },
+            { stage: 1, word: "WOLF", hint: "Pack-hunting wild canine" },
+            { stage: 1, word: "FOX", hint: "Clever red animal" },
+            { stage: 1, word: "DEER", hint: "Graceful forest animal" },
+            { stage: 1, word: "RIVER", hint: "Flowing body of water" },
+            { stage: 1, word: "OCEAN", hint: "Vast salt water body" },
+            { stage: 1, word: "MOUNTAIN", hint: "Tall rocky landform" },
+            { stage: 1, word: "FOREST", hint: "Dense area of trees" },
+            { stage: 1, word: "DESERT", hint: "Sandy arid region" },
+            { stage: 1, word: "VALLEY", hint: "Low land between hills" },
+            
+            // STAGE 2 (Words 21-40)
+            { stage: 2, word: "ADVENTURE", hint: "Exciting and daring journey" },
+            { stage: 2, word: "BEAUTIFUL", hint: "Pleasant to look at" },
+            { stage: 2, word: "CALENDAR", hint: "Chart of days and months" },
+            { stage: 2, word: "DIAMOND", hint: "Sparkling precious gem" },
+            { stage: 2, word: "ECHO", hint: "Sound that bounces back" },
+            { stage: 2, word: "FESTIVAL", hint: "Joyful public celebration" },
+            { stage: 2, word: "GALAXY", hint: "Huge system of stars" },
+            { stage: 2, word: "HORIZON", hint: "Where sky meets earth" },
+            { stage: 2, word: "INVENTION", hint: "Brand new creation" },
+            { stage: 2, word: "JOURNEY", hint: "Long trip or voyage" },
+            { stage: 2, word: "KINGDOM", hint: "Land ruled by a king" },
+            { stage: 2, word: "LEGEND", hint: "Famous traditional story" },
+            { stage: 2, word: "MAGIC", hint: "Supernatural power" },
+            { stage: 2, word: "NATURE", hint: "The natural world around us" },
+            { stage: 2, word: "OASIS", hint: "Water spot in the desert" },
+            { stage: 2, word: "PALACE", hint: "Grand royal residence" },
+            { stage: 2, word: "QUEST", hint: "Heroic search or mission" },
+            { stage: 2, word: "RIDDLE", hint: "Tricky puzzle to solve" },
+            { stage: 2, word: "TREASURE", hint: "Hidden valuable riches" },
+            { stage: 2, word: "VICTORY", hint: "Triumph in a contest" },
+            
+            // STAGE 3 (Words 41-60)
+            { stage: 3, word: "BACKPACK", hint: "Bag carried on the back" },
+            { stage: 3, word: "CANDLELIGHT", hint: "Soft glowing flame light" },
+            { stage: 3, word: "DISCOVER", hint: "Find something new" },
+            { stage: 3, word: "ELEPHANT", hint: "Huge animal with a trunk" },
+            { stage: 3, word: "FIREWORKS", hint: "Explosive sky celebration" },
+            { stage: 3, word: "GUITAR", hint: "Stringed musical instrument" },
+            { stage: 3, word: "HURRICANE", hint: "Violent tropical storm" },
+            { stage: 3, word: "ICEBERG", hint: "Massive floating ice" },
+            { stage: 3, word: "JUBILANT", hint: "Extremely happy" },
+            { stage: 3, word: "KANGAROO", hint: "Jumping Australian animal" },
+            { stage: 3, word: "LABYRINTH", hint: "Complicated maze" },
+            { stage: 3, word: "MYSTERY", hint: "Unsolved puzzle" },
+            { stage: 3, word: "NOTEBOOK", hint: "Book used for writing notes" },
+            { stage: 3, word: "ORCHESTRA", hint: "Large group of musicians" },
+            { stage: 3, word: "PYRAMID", hint: "Ancient Egyptian structure" },
+            { stage: 3, word: "RAINBOW", hint: "Colorful sky arc after rain" },
+            { stage: 3, word: "SUNSHINE", hint: "Warm bright daylight" },
+            { stage: 3, word: "TELEPHONE", hint: "Device for calling" },
+            { stage: 3, word: "UNIVERSE", hint: "All of space and matter" },
+            { stage: 3, word: "VOLCANO", hint: "Mountain that erupts lava" },
+            
+            // STAGE 4 (Words 61-80)
+            { stage: 4, word: "CHAMPION", hint: "Ultimate winner" },
+            { stage: 4, word: "DISCOVERY", hint: "Finding something unknown" },
+            { stage: 4, word: "ENCHANTED", hint: "Magically delightful" },
+            { stage: 4, word: "FANTASTIC", hint: "Extremely amazing" },
+            { stage: 4, word: "GLORIOUS", hint: "Full of splendor" },
+            { stage: 4, word: "HORIZONS", hint: "Distant future possibilities" },
+            { stage: 4, word: "INSPIRATION", hint: "Creative spark" },
+            { stage: 4, word: "JACKPOT", hint: "Huge prize win" },
+            { stage: 4, word: "KALEIDOSCOPE", hint: "Colorful pattern viewer" },
+            { stage: 4, word: "LEGENDARY", hint: "Famous and heroic" },
+            { stage: 4, word: "MAJESTIC", hint: "Grand and impressive" },
+            { stage: 4, word: "NIGHTMARE", hint: "Frightening dream" },
+            { stage: 4, word: "OCEANIC", hint: "Related to the sea" },
+            { stage: 4, word: "PHENOMENAL", hint: "Extraordinary" },
+            { stage: 4, word: "QUANTUM", hint: "Tiny physics level" },
+            { stage: 4, word: "RADIANT", hint: "Shining brightly" },
+            { stage: 4, word: "SPECTACULAR", hint: "Impressive to see" },
+            { stage: 4, word: "THRILLING", hint: "Exciting and intense" },
+            { stage: 4, word: "ULTIMATE", hint: "The very best" },
+            { stage: 4, word: "VICTORIOUS", hint: "Having won" },
+            
+            // STAGE 5 (Words 81-100)
+            { stage: 5, word: "EXTRAORDINARY", hint: "Extremely unusual and impressive" },
+            { stage: 5, word: "FASCINATING", hint: "Extremely interesting" },
+            { stage: 5, word: "GIGANTIC", hint: "Extremely large" },
+            { stage: 5, word: "HILARIOUS", hint: "Extremely funny" },
+            { stage: 5, word: "INCREDIBLE", hint: "Unbelievably good" },
+            { stage: 5, word: "JAW-DROPPING", hint: "Amazingly surprising" },
+            { stage: 5, word: "KALEIDOSCOPIC", hint: "Ever-changing colorful" },
+            { stage: 5, word: "LEGENDARY", hint: "Epic and unforgettable" },
+            { stage: 5, word: "MAGNIFICENT", hint: "Grand and beautiful" },
+            { stage: 5, word: "OUTSTANDING", hint: "Exceptionally good" },
+            { stage: 5, word: "PHENOMENAL", hint: "Remarkably impressive" },
+            { stage: 5, word: "QUINTESSENTIAL", hint: "Perfect example" },
+            { stage: 5, word: "RADIANT", hint: "Glowing with light" },
+            { stage: 5, word: "SPECTACULAR", hint: "Breathtaking to witness" },
+            { stage: 5, word: "THRILLING", hint: "Heart-pounding excitement" },
+            { stage: 5, word: "UNBELIEVABLE", hint: "Hard to believe" },
+            { stage: 5, word: "VICTORIOUS", hint: "Triumphant success" },
+            { stage: 5, word: "WONDERFUL", hint: "Extremely pleasing" },
+            { stage: 5, word: "XENIAL", hint: "Extremely friendly" },
+            { stage: 5, word: "YOUTHFUL", hint: "Full of energy and vigor" }
+        ];
+
+        // ====================== GAME VARIABLES ======================
+        let currentWordPos = 0;           // 0 to 99
+        let currentStage = 1;
+        let lives = 2;
+        let stageTimeLeft = 160;
+        let timerInterval = null;
+        let currentWord = "";
+        let currentHint = "";
+        let availableLetters = [];
+        let guess = [];
+        let originalScrambled = [];
+        let adUrl = "https://www.effectivegatecpm.com/d7xknxm9?key=0061dc6cc73b28ebd0a16624db61f883";
+        let isPaused = false;
+        let confettiCanvas = null;
+        let confettiCtx = null;
+
+        // Stage times in seconds
+        const stageTimes = [160, 135, 110, 85, 60];
+
+        // ====================== UTILITY FUNCTIONS ======================
+        function shuffle(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function startConfetti() {
+            confettiCanvas = document.getElementById("confetti-canvas");
+            confettiCtx = confettiCanvas.getContext("2d");
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiCanvas.style.display = "block";
+            
+            let particles = [];
+            const colors = ["#00d4ff", "#7c3aed", "#ff00aa", "#ffd700"];
+            
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * confettiCanvas.width;
+                    this.y = Math.random() * confettiCanvas.height - confettiCanvas.height;
+                    this.size = Math.random() * 12 + 6;
+                    this.speed = Math.random() * 6 + 4;
+                    this.angle = Math.random() * 360;
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.rotation = Math.random() * 0.02 - 0.01;
+                }
+                
+                update() {
+                    this.y += this.speed;
+                    this.angle += this.rotation;
+                }
+                
+                draw() {
+                    confettiCtx.save();
+                    confettiCtx.translate(this.x, this.y);
+                    confettiCtx.rotate(this.angle);
+                    confettiCtx.fillStyle = this.color;
+                    confettiCtx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                    confettiCtx.restore();
+                }
+            }
+            
+            for (let i = 0; i < 180; i++) {
+                particles.push(new Particle());
+            }
+            
+            function animateConfetti() {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                particles.forEach((p, index) => {
+                    p.update();
+                    p.draw();
+                    if (p.y > confettiCanvas.height) particles.splice(index, 1);
+                });
+                
+                if (particles.length > 0) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    confettiCanvas.style.display = "none";
+                }
+            }
+            
+            animateConfetti();
+            
+            // Stop after 4 seconds
+            setTimeout(() => {
+                particles = [];
+            }, 4000);
+        }
+
+        // ====================== RENDER FUNCTIONS ======================
+        function renderScrambled() {
+            const container = document.getElementById("scrambled-container");
+            container.innerHTML = "";
+            
+            availableLetters.forEach((letter, index) => {
+                const tile = document.createElement("div");
+                tile.className = "letter-tile";
+                tile.textContent = letter;
+                tile.onclick = () => selectLetter(index);
+                container.appendChild(tile);
+            });
+            
+            if (availableLetters.length === 0) {
+                const empty = document.createElement("div");
+                empty.style.opacity = "0.3";
+                empty.style.fontSize = "1.1rem";
+                empty.style.padding = "20px";
+                empty.textContent = "All letters used!";
+                container.appendChild(empty);
+            }
+        }
+
+        function renderGuess() {
+            const container = document.getElementById("guess-container");
+            container.innerHTML = "";
+            
+            const wordLength = currentWord.length;
+            
+            for (let i = 0; i < wordLength; i++) {
+                const slot = document.createElement("div");
+                slot.className = "guess-slot";
+                if (i < guess.length) {
+                    slot.classList.add("filled");
+                    slot.textContent = guess[i];
+                }
+                container.appendChild(slot);
+            }
+        }
+
+        function renderLives() {
+            const container = document.getElementById("lives-container");
+            let hearts = "";
+            for (let i = 0; i < 2; i++) {
+                hearts += (i < lives) ? "❤️" : "♡";
+            }
+            container.innerHTML = hearts;
+        }
+
+        function renderTimer() {
+            const el = document.getElementById("time-left");
+            el.textContent = stageTimeLeft;
+            
+            // Color warning
+            if (stageTimeLeft <= 30) {
+                el.style.color = "#ef4444";
+            } else {
+                el.style.color = "#222";
+            }
+        }
+
+        function renderStageInfo() {
+            document.getElementById("current-stage").textContent = currentStage;
+            const wordInStage = (currentWordPos % 20) + 1;
+            document.getElementById("current-word-num").textContent = wordInStage;
+        }
+
+        function updateHint() {
+            document.getElementById("hint-text").innerHTML = `<strong>HINT:</strong> ${currentHint}`;
+        }
+
+        // ====================== CORE GAME LOGIC ======================
+        function loadCurrentWord() {
+            const data = gameWords[currentWordPos];
+            currentWord = data.word;
+            currentHint = data.hint;
+            currentStage = data.stage;
+            
+            // Prepare letters
+            const lettersArray = currentWord.split("");
+            originalScrambled = shuffle(lettersArray);
+            availableLetters = [...originalScrambled];
+            guess = [];
+            
+            // Render everything
+            renderStageInfo();
+            updateHint();
+            renderScrambled();
+            renderGuess();
+            renderLives();
+        }
+
+        function selectLetter(index) {
+            if (isPaused) return;
+            const letter = availableLetters[index];
+            if (!letter) return;
+            
+            guess.push(letter);
+            availableLetters.splice(index, 1);
+            
+            renderScrambled();
+            renderGuess();
+            
+            // Auto-check if full (optional luxury)
+            if (guess.length === currentWord.length) {
+                // Still require manual submit for fairness
+            }
+        }
+
+        function shuffleLetters() {
+            if (isPaused) return;
+            availableLetters = shuffle(availableLetters);
+            renderScrambled();
+        }
+
+        function clearGuess() {
+            if (isPaused) return;
+            guess = [];
+            availableLetters = [...originalScrambled];
+            renderScrambled();
+            renderGuess();
+        }
+
+        function submitGuess() {
+            if (isPaused) return;
+            
+            if (guess.length !== currentWord.length) {
+                const submitBtn = document.getElementById("submit-btn");
+                submitBtn.style.transform = "scale(0.9)";
+                setTimeout(() => { submitBtn.style.transform = "scale(1)"; }, 150);
+                return;
+            }
+            
+            const playerWord = guess.join("");
+            
+            if (playerWord === currentWord) {
+                // SUCCESS
+                document.getElementById("guess-container").classList.add("success-flash");
+                startConfetti();
+                
+                setTimeout(() => {
+                    document.getElementById("guess-container").classList.remove("success-flash");
+                    
+                    currentWordPos++;
+                    
+                    if (currentWordPos >= 100) {
+                        // GAME COMPLETE
+                        showWinScreen();
+                        return;
+                    }
+                    
+                    // Check if stage complete
+                    if (currentWordPos % 20 === 0) {
+                        currentStage++;
+                        // Move to next stage
+                        stageTimeLeft = stageTimes[currentStage - 1];
+                        clearInterval(timerInterval);
+                        loadCurrentWord();
+                        startStageTimer();
+                    } else {
+                        loadCurrentWord();
+                    }
+                }, 800);
+            } else {
+                // WRONG
+                lives--;
+                renderLives();
+                
+                // Shake effect
+                const guessArea = document.getElementById("guess-container");
+                guessArea.style.animation = "none";
+                void guessArea.offsetWidth;
+                guessArea.style.animation = "shake 0.4s";
+                
+                // Auto clear after wrong answer
+                setTimeout(() => {
+                    clearGuess();
+                }, 600);
+                
+                if (lives <= 0) {
+                    clearInterval(timerInterval);
+                    isPaused = true;
+                    showLivesModal();
+                }
+            }
+        }
+
+        function startStageTimer() {
+            clearInterval(timerInterval);
+            renderTimer();
+            
+            timerInterval = setInterval(() => {
+                if (isPaused) return;
+                stageTimeLeft--;
+                renderTimer();
+                
+                if (stageTimeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isPaused = true;
+                    showTimeModal();
+                }
+            }, 1000);
+        }
+
+        // ====================== SCREEN & MODAL CONTROLS ======================
+        function startGame() {
+            // Hide intro
+            document.getElementById("intro-screen").classList.remove("active");
+            // Show game
+            document.getElementById("game-screen").classList.add("active");
+            
+            // Reset game state
+            currentWordPos = 0;
+            lives = 2;
+            currentStage = 1;
+            stageTimeLeft = 160;
+            isPaused = false;
+            
+            loadCurrentWord();
+            startStageTimer();
+        }
+
+        function showLivesModal() {
+            const modal = document.getElementById("lives-modal");
+            modal.style.display = "flex";
+            document.getElementById("ad-status").innerHTML = "";
+        }
+
+        function showTimeModal() {
+            const modal = document.getElementById("time-modal");
+            modal.style.display = "flex";
+        }
+
+        function showWinScreen() {
+            clearInterval(timerInterval);
+            const modal = document.getElementById("win-screen");
+            modal.style.display = "flex";
+            startConfetti();
+        }
+
+        function watchAd() {
+            const statusEl = document.getElementById("ad-status");
+            
+            // Open ad in new tab
+            window.open(adUrl, "_blank");
+            
+            // Start 15-second countdown
+            statusEl.innerHTML = `Ad opened in new tab.<br><span style="color:#00d4ff;font-size:1.4rem;">Please watch the full ad...</span>`;
+            
+            let countdown = 15;
+            const countdownInterval = setInterval(() => {
+                countdown--;
+                statusEl.innerHTML = `Ad opened in new tab.<br>Resuming in <strong>${countdown}</strong> seconds...`;
+                
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    
+                    // Grant 2 extra lives
+                    lives = 2;
+                    renderLives();
+                    
+                    // Hide modal
+                    document.getElementById("lives-modal").style.display = "none";
+                    
+                    // Resume game
+                    isPaused = false;
+                    startStageTimer();
+                    
+                    statusEl.innerHTML = "";
+                }
+            }, 1000);
+        }
+
+        function restartGame() {
+            // Hide all modals
+            document.querySelectorAll(".modal").forEach(m => m.style.display = "none");
+            
+            // Reset everything
+            currentWordPos = 0;
+            lives = 2;
+            currentStage = 1;
+            stageTimeLeft = 160;
+            isPaused = false;
+            
+            // Show intro again
+            document.getElementById("game-screen").classList.remove("active");
+            document.getElementById("intro-screen").classList.add("active");
+            
+            // Clear any running timer
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        // ====================== KEYBOARD & TOUCH SUPPORT ======================
+        // Allow keyboard for desktop testing (optional)
+        document.addEventListener("keydown", function(e) {
+            if (!document.getElementById("game-screen").classList.contains("active")) return;
+            if (isPaused) return;
+            
+            if (e.key === "Enter") {
+                submitGuess();
+            }
+            if (e.key === "Backspace") {
+                if (guess.length > 0) {
+                    const lastLetter = guess.pop();
+                    availableLetters.push(lastLetter);
+                    renderScrambled();
+                    renderGuess();
+                }
+            }
+        });
+
+        // Handle window resize for confetti
+        window.addEventListener("resize", () => {
+            if (confettiCanvas && confettiCanvas.style.display !== "none") {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+        });
+
+        console.log("%c✅ Premium Word Challenge HTML Game loaded successfully! Mobile-ready, 100 words, 5 stages, ad integration, 3D premium UI.", "color:#00d4ff; font-size:13px; font-weight:700");
+    </script>
+</body>
+</html>
